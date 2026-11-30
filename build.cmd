@@ -2,10 +2,13 @@
 setlocal EnableExtensions DisableDelayedExpansion
 rem Usage: build.cmd [debug^|release^|ci] [--no-pause] [--no-tests]
 rem MSYS2_ROOT overrides the default installation locations.
+rem После сборки приложение со всеми DLL и плагинами Qt кладётся в dist\win:
+rem оттуда оно запускается без MSYS2 и без правки PATH.
 set "BUILD_KIND=Debug"
 set "BUILD_DIR=win-debug"
 set "BUILD_PAUSE=1"
 set "BUILD_TESTS=1"
+set "BUILD_DIST=dist\win"
 set "BUILD_RESULT=1"
 set "BUILD_WARNINGS_AS_ERRORS=OFF"
 :args
@@ -76,9 +79,15 @@ if "%BUILD_TESTS%"=="1" (
 ) else (
     echo Skipping tests - no-tests option.
 )
+echo Deploying to %BUILD_DIST%...
+rem Закрываем только приложение, запущенное из dist: иначе файлы заняты и раскладка не удастся.
+powershell -NoProfile -Command "Get-Process TransmissionGUI -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith('%~dp0%BUILD_DIST%\', [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force" >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -File tools/deploy-windows.ps1 -BuildDir "build/%BUILD_DIR%" -QtBin "%BUILD_BIN%" -DestDir "%BUILD_DIST%"
+if errorlevel 1 goto failed
 set "BUILD_RESULT=0"
 echo.
 echo Build succeeded: "%~dp0build\%BUILD_DIR%\app\TransmissionGUI.exe"
+echo Ready to run without MSYS2: "%~dp0%BUILD_DIST%\TransmissionGUI.exe"
 goto leave
 :failed
 echo.

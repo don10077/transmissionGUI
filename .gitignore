@@ -1,6 +1,7 @@
 # Build-каталоги CMake
 build/
 design/
+dist/
 CMakeFiles/
 CMakeUserPresets.json
 compile_commands.json

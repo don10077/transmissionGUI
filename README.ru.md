@@ -116,7 +116,12 @@ build.cmd
 build.cmd release
 build.cmd ci --no-pause
 build.cmd debug --no-pause --no-tests
+build.cmd release --no-tests
 ```
+
+После сборки `build.cmd` раскладывает приложение в `dist\win` вместе с DLL Qt, MinGW и
+OpenSSL, плагинами Qt и переводами. `dist\win\TransmissionGUI.exe` запускается двойным
+щелчком без MSYS2 и без правки `PATH`, а папку можно скопировать на другой компьютер.
 
 Перед компиляцией `build.cmd` выполняет общие с Windows CI проверки цветов темы
 и актуальности переводов, включая режим `--no-tests`. Если `lupdate` изменил `.ts`,
@@ -142,7 +147,8 @@ ctest --preset win-debug
 ```
 
 При запуске CMake напрямую добавьте `ucrt64\bin` в `PATH`. Оба способа сборки под Windows
-используют каталог `build/ucrt64/`.
+используют каталог `build/ucrt64/`. Портативную папку после сборки пресетом создаёт
+`powershell -File tools/deploy-windows.ps1 -BuildDir build/ucrt64/win-release`.
 
 ### Linux
 
@@ -228,9 +234,10 @@ build.cmd release --no-tests
 powershell -File tools/package-windows.ps1
 ```
 
-Архив создаётся в `build/packages/transmissiongui-windows-x64.zip`. Скрипт запускает
-`windeployqt` и собирает нужные библиотеки MinGW/OpenSSL. Если пути отличаются от
-стандартных, передайте `-QtBin` и `-BuildDir`.
+Архив создаётся в `build/packages/transmissiongui-windows-x64.zip`. Скрипт использует тот же
+`tools/deploy-windows.ps1`: запускает `windeployqt` и собирает нужные библиотеки MinGW/OpenSSL —
+так же, как `build.cmd` заполняет `dist/win`. Если пути отличаются от стандартных, передайте
+`-QtBin` и `-BuildDir`.
 
 **Установщик Windows** — после сборки portable ZIP запустите
 `powershell -File tools/package-installer.ps1`. Установите NSIS 3 и добавьте

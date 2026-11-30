@@ -114,7 +114,13 @@ build.cmd
 build.cmd release
 build.cmd ci --no-pause
 build.cmd debug --no-pause --no-tests
+build.cmd release --no-tests
 ```
+
+After building, `build.cmd` deploys the app into `dist\win` together with the Qt, MinGW and
+OpenSSL DLLs, Qt plugins and translations. Double-clicking `dist\win\TransmissionGUI.exe`
+starts it without MSYS2 and without changing `PATH`; the folder can be copied to another
+computer.
 
 Before compilation, `build.cmd` runs the same theme token and translation freshness checks
 as Windows CI, including with `--no-tests`. If `lupdate` changes a `.ts` file, the build
@@ -139,7 +145,8 @@ ctest --preset win-debug
 ```
 
 Make sure `ucrt64\bin` is on `PATH` when invoking CMake directly. Both Windows build
-methods use `build/ucrt64/`.
+methods use `build/ucrt64/`. To create the portable folder after a preset build, run
+`powershell -File tools/deploy-windows.ps1 -BuildDir build/ucrt64/win-release`.
 
 ### Linux
 
@@ -224,9 +231,10 @@ build.cmd release --no-tests
 powershell -File tools/package-windows.ps1
 ```
 
-The archive is written to `build/packages/transmissiongui-windows-x64.zip`. The script runs
-`windeployqt` and collects the required MinGW/OpenSSL libraries. Pass `-QtBin` and
-`-BuildDir` if your paths differ from the defaults.
+The archive is written to `build/packages/transmissiongui-windows-x64.zip`. The script reuses
+`tools/deploy-windows.ps1`: it runs `windeployqt` and collects the required MinGW/OpenSSL
+libraries, the same way `build.cmd` fills `dist/win`. Pass `-QtBin` and `-BuildDir` if your
+paths differ from the defaults.
 
 **Windows installer** — run `powershell -File tools/package-installer.ps1` after
 building the portable ZIP. Install NSIS 3 and put `makensis.exe` on `PATH`, or pass
